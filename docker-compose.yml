@@ -1,0 +1,20 @@
+services:
+  3d-app:
+    build: .
+    container_name: 3d-app
+    restart: unless-stopped
+    ports:
+      - "3020:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - SITE_URL=https://3d.kopipeng.online
+    volumes:
+      - ./models:/app/models:ro
+      - ./public:/app/public:ro
+    networks:
+      - kopipeng-net
+
+networks:
+  kopipeng-net:
+    external: true

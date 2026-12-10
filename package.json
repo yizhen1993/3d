@@ -1,0 +1,13 @@
+{
+  "name": "3d",
+  "version": "1.0.0",
+  "description": "Three.js 3D model dropbox, asset viewer, and upcoming 3D game workspace",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2"
+  }
+}
