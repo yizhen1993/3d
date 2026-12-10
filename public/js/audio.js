@@ -2,6 +2,8 @@ class SoundFX {
   constructor() {
     this.ctx = null;
     this.muted = false;
+    this.coinPitchStep = 0;
+    this.lastCoinTime = 0;
   }
 
   ensureContext() {
@@ -21,7 +23,7 @@ class SoundFX {
     return this.muted;
   }
 
-  playTone({ freq = 440, endFreq = 440, duration = 0.14, type = 'sine', gain = 0.12, delay = 0 }) {
+  playTone({ freq = 440, endFreq = 440, duration = 0.12, type = 'sine', gain = 0.12, delay = 0 }) {
     const ctx = this.ensureContext();
     if (!ctx) return;
 
@@ -36,7 +38,7 @@ class SoundFX {
     }
 
     amp.gain.setValueAtTime(0.0001, now);
-    amp.gain.linearRampToValueAtTime(gain, now + 0.015);
+    amp.gain.linearRampToValueAtTime(gain, now + 0.012);
     amp.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
     osc.connect(amp);
@@ -45,37 +47,54 @@ class SoundFX {
     osc.stop(now + duration + 0.02);
   }
 
-  playCollect(points = 1) {
-    if (points >= 3) {
-      this.playTone({ freq: 523.25, endFreq: 659.25, duration: 0.11, type: 'triangle', gain: 0.15, delay: 0 });
-      this.playTone({ freq: 659.25, endFreq: 783.99, duration: 0.11, type: 'triangle', gain: 0.15, delay: 0.07 });
-      this.playTone({ freq: 783.99, endFreq: 1046.5, duration: 0.18, type: 'triangle', gain: 0.16, delay: 0.14 });
-    } else if (points === 2) {
-      this.playTone({ freq: 587.33, endFreq: 783.99, duration: 0.11, type: 'triangle', gain: 0.14, delay: 0 });
-      this.playTone({ freq: 783.99, endFreq: 987.77, duration: 0.15, type: 'triangle', gain: 0.14, delay: 0.07 });
+  playCoin() {
+    const now = performance.now();
+    if (now - this.lastCoinTime < 450) {
+      this.coinPitchStep = Math.min(8, this.coinPitchStep + 1);
     } else {
-      this.playTone({ freq: 523.25, endFreq: 783.99, duration: 0.13, type: 'sine', gain: 0.12 });
+      this.coinPitchStep = 0;
     }
+    this.lastCoinTime = now;
+    const base = 740 * Math.pow(1.06, this.coinPitchStep);
+    this.playTone({ freq: base, endFreq: base * 1.45, duration: 0.09, type: 'sine', gain: 0.1 });
+  }
+
+  playLane() {
+    this.playTone({ freq: 260, endFreq: 340, duration: 0.06, type: 'triangle', gain: 0.06 });
   }
 
   playJump() {
-    this.playTone({ freq: 240, endFreq: 520, duration: 0.14, type: 'sine', gain: 0.1 });
+    this.playTone({ freq: 240, endFreq: 560, duration: 0.13, type: 'sine', gain: 0.1 });
   }
 
-  playDash() {
-    this.playTone({ freq: 380, endFreq: 180, duration: 0.16, type: 'triangle', gain: 0.11 });
+  playRoll() {
+    this.playTone({ freq: 320, endFreq: 150, duration: 0.11, type: 'triangle', gain: 0.09 });
   }
 
-  playBump() {
-    this.playTone({ freq: 180, endFreq: 95, duration: 0.18, type: 'square', gain: 0.08 });
-    this.playTone({ freq: 320, endFreq: 480, duration: 0.12, type: 'sine', gain: 0.08, delay: 0.04 });
-  }
-
-  playVictory(won = true) {
-    const notes = won ? [523.25, 659.25, 783.99, 1046.5] : [392.0, 349.23, 329.63, 261.63];
-    notes.forEach((n, i) => {
-      this.playTone({ freq: n, endFreq: n, duration: 0.22, type: 'triangle', gain: 0.13, delay: i * 0.11 });
+  playPowerup() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      this.playTone({ freq: f, endFreq: f, duration: 0.11, type: 'triangle', gain: 0.12, delay: i * 0.055 });
     });
+  }
+
+  playHoverboard() {
+    this.playTone({ freq: 330, endFreq: 880, duration: 0.22, type: 'sawtooth', gain: 0.07 });
+  }
+
+  playShieldBreak() {
+    this.playTone({ freq: 620, endFreq: 140, duration: 0.26, type: 'sawtooth', gain: 0.13 });
+    this.playTone({ freq: 880, endFreq: 220, duration: 0.2, type: 'triangle', gain: 0.11, delay: 0.04 });
+  }
+
+  playStumble() {
+    this.playTone({ freq: 190, endFreq: 95, duration: 0.18, type: 'square', gain: 0.09 });
+    // Chaser whistle chirp
+    this.playTone({ freq: 1180, endFreq: 1380, duration: 0.11, type: 'sine', gain: 0.07, delay: 0.08 });
+  }
+
+  playCrash() {
+    this.playTone({ freq: 160, endFreq: 48, duration: 0.32, type: 'sawtooth', gain: 0.15 });
+    this.playTone({ freq: 1200, endFreq: 980, duration: 0.25, type: 'sine', gain: 0.08, delay: 0.16 });
   }
 }
 

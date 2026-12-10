@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Cat &amp; Kappa: Pond Dash — 3D Mini-Game</title>
+  <title>Subway Surfer 3D — Cute Cat &amp; Kappa</title>
   <link rel="stylesheet" href="css/style.css">
   <script type="importmap">
     {
@@ -16,125 +16,173 @@
 </head>
 <body>
   <canvas id="game-canvas"></canvas>
-  <div id="floating-layer"></div>
 
   <!-- Loading Overlay -->
   <div id="loading-screen" class="overlay-screen">
-    <div class="card loading-card">
-      <div class="pill">KOPIPENG 3D MINI-GAME</div>
-      <h1>Cat &amp; Kappa: Pond Dash</h1>
+    <div class="card">
+      <div class="pill">SUBWAY SURFER 3D</div>
+      <h1>Cat &amp; Kappa Surfers</h1>
       <p id="loading-label">Loading Cute Cat &amp; Kappa (0%)...</p>
       <div class="progress-track">
         <div id="loading-bar" class="progress-fill"></div>
       </div>
-      <p class="tiny-note">Using <code>models/cute_cat.glb</code> &amp; <code>models/kappa.glb</code></p>
+      <p class="tiny-note">Loading <code>models/cute_cat.glb</code> &amp; <code>models/kappa.glb</code></p>
     </div>
   </div>
 
-  <!-- Title & Character Select -->
+  <!-- Title / Runner Select Screen -->
   <div id="title-screen" class="overlay-screen" hidden>
     <div class="card menu-card">
       <div class="menu-header">
-        <span class="pill">3D ARCADE ARENA</span>
-        <a href="/viewer" class="link-btn">Model Inspector →</a>
+        <span class="pill">SUBWAY SURFER 3D</span>
+        <a href="/viewer" class="link-btn">Model Viewer →</a>
       </div>
-      <h1>Cat &amp; Kappa: Pond Dash</h1>
-      <p class="menu-sub">Choose your animal and race your rival for 60 seconds!</p>
+      <h1>Cat &amp; Kappa Surfers</h1>
+      <p class="menu-sub">Dodge trains, ride roofs, grab power-ups &amp; outrun your rival!</p>
+
+      <div class="meta-strip">
+        <div><span>BEST</span><strong id="menu-high-score">0</strong></div>
+        <div><span>COINS</span><strong id="menu-coins">0</strong></div>
+        <div><span>BOARDS</span><strong id="menu-boards">3</strong></div>
+      </div>
 
       <div class="fighter-grid">
-        <button id="btn-play-cat" class="fighter-card selected" type="button">
+        <button id="btn-select-cat" class="fighter-card selected" type="button">
           <div class="fighter-emoji">🐱</div>
           <div class="fighter-name">Cute Cat</div>
-          <div class="fighter-perk">Loves Golden Fish (+2)</div>
+          <div class="fighter-perk">Chased by Kappa</div>
         </button>
-        <button id="btn-play-kappa" class="fighter-card" type="button">
+        <button id="btn-select-kappa" class="fighter-card" type="button">
           <div class="fighter-emoji">🥒</div>
           <div class="fighter-name">Kappa</div>
-          <div class="fighter-perk">Loves Cucumbers (+2)</div>
+          <div class="fighter-perk">Chased by Cute Cat</div>
         </button>
       </div>
 
       <div class="controls-row">
-        <span><kbd>WASD</kbd> / <kbd>Arrows</kbd> Move</span>
-        <span><kbd>Space</kbd> Jump</span>
-        <span><kbd>Shift</kbd> / <kbd>E</kbd> Dash &amp; Boop (+2)</span>
+        <span><kbd>A/D</kbd> or <kbd>←/→</kbd> / Swipe: Lane</span>
+        <span><kbd>W/↑/Space</kbd> Jump</span>
+        <span><kbd>S/↓</kbd> Roll / Fast-Drop</span>
+        <span><kbd>Shift/E</kbd> / Double-Tap: Hoverboard</span>
       </div>
 
-      <button id="btn-start" class="primary-btn" type="button">Start 60s Match</button>
+      <div class="menu-actions">
+        <button id="btn-open-shop" class="secondary-btn" type="button">🛒 Shop &amp; Upgrades</button>
+        <button id="btn-tap-start" class="primary-btn" type="button">▶ TAP TO RUN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shop & Upgrades Modal -->
+  <div id="shop-modal" class="overlay-screen" hidden>
+    <div class="card shop-card">
+      <div class="menu-header">
+        <span class="pill">SURFER SHOP</span>
+        <span class="coin-pill">🪙 <strong id="shop-coins">0</strong> · 🛹 <strong id="shop-boards">3</strong></span>
+      </div>
+      <h2>Power-Ups &amp; Hoverboards</h2>
+
+      <div class="shop-list">
+        <div class="shop-row">
+          <div>
+            <strong>🛹 Hoverboard (+1)</strong>
+            <small>Saves you from 1 crash (12s shield)</small>
+          </div>
+          <button id="btn-buy-board" class="shop-btn" type="button">Buy +1 (200 🪙)</button>
+        </div>
+        <div class="shop-row">
+          <div>
+            <strong>🧲 Coin Magnet</strong> <span id="lvl-magnet" class="lvl-tag">Lv 0/5</span>
+            <small>Extends magnet pull duration</small>
+          </div>
+          <button class="shop-btn upgrade-btn" data-upgrade="magnet" type="button">Upgrade</button>
+        </div>
+        <div class="shop-row">
+          <div>
+            <strong>🚀 Jetpack Boost</strong> <span id="lvl-jetpack" class="lvl-tag">Lv 0/5</span>
+            <small>Fly longer along sky coin trails</small>
+          </div>
+          <button class="shop-btn upgrade-btn" data-upgrade="jetpack" type="button">Upgrade</button>
+        </div>
+        <div class="shop-row">
+          <div>
+            <strong>👟 Super Sneakers</strong> <span id="lvl-sneakers" class="lvl-tag">Lv 0/5</span>
+            <small>Longer high-jump boost</small>
+          </div>
+          <button class="shop-btn upgrade-btn" data-upgrade="sneakers" type="button">Upgrade</button>
+        </div>
+        <div class="shop-row">
+          <div>
+            <strong>⭐ Score Multiplier</strong> <span id="lvl-multiplier" class="lvl-tag">Lv 0/5</span>
+            <small>Permanent base score multiplier boost</small>
+          </div>
+          <button class="shop-btn upgrade-btn" data-upgrade="multiplier" type="button">Upgrade</button>
+        </div>
+      </div>
+
+      <button id="btn-close-shop" class="primary-btn" type="button">Done</button>
     </div>
   </div>
 
   <!-- In-Game HUD -->
   <div id="hud" class="hud" hidden>
-    <div class="hud-left">
-      <div class="score-pill player-pill">
-        <span id="hud-player-name" class="score-label">YOU · Cute Cat</span>
-        <span id="hud-player-score" class="score-val">0</span>
+    <div class="hud-top">
+      <div class="hud-left">
+        <button id="btn-pause" class="icon-btn" type="button">⏸</button>
+        <button id="btn-mute" class="icon-btn" type="button">🔊</button>
       </div>
-      <div id="combo-badge" class="combo-badge" hidden>🔥 Streak x2</div>
+
+      <div class="hud-right">
+        <div class="score-box">
+          <span id="hud-mult" class="mult-badge">x1</span>
+          <span id="hud-score" class="score-val">000000</span>
+        </div>
+        <div class="coin-box">🪙 <span id="hud-coins">0</span></div>
+      </div>
     </div>
 
-    <div class="hud-center">
-      <div id="hud-timer" class="timer-box">60s</div>
-      <div class="dash-meter" title="Dash Cooldown (Shift / E)">
-        <span>DASH</span>
-        <div class="dash-track"><div id="dash-fill" class="dash-fill ready"></div></div>
-      </div>
-    </div>
+    <div id="hud-status-banner" class="status-banner" hidden>HOVERBOARD ACTIVE!</div>
 
-    <div class="hud-right">
-      <div class="score-pill rival-pill">
-        <span id="hud-rival-name" class="score-label">RIVAL · Kappa</span>
-        <span id="hud-rival-score" class="score-val">0</span>
-      </div>
-      <button id="btn-mute" class="icon-btn" type="button">🔊 Sound</button>
+    <div class="hud-bottom">
+      <div id="powerup-bars" class="powerup-bars"></div>
+      <button id="btn-hoverboard" class="board-btn" type="button">
+        🛹 BOARD (<span id="hud-boards">3</span>)
+      </button>
     </div>
   </div>
 
-  <!-- Mobile / Touch Controls -->
-  <div id="touch-controls" class="touch-controls" hidden>
-    <div id="joystick-zone" class="joystick-zone">
-      <div id="joystick-knob" class="joystick-knob"></div>
-    </div>
-    <div class="touch-actions">
-      <button id="btn-jump" class="action-btn" type="button">JUMP</button>
-      <button id="btn-dash" class="action-btn dash-btn" type="button">DASH</button>
+  <!-- Pause Overlay -->
+  <div id="pause-screen" class="overlay-screen" hidden>
+    <div class="card small-card">
+      <div class="pill">PAUSED</div>
+      <h2>Take a Breather</h2>
+      <div class="results-actions">
+        <button id="btn-resume" class="primary-btn" type="button">Resume</button>
+        <button id="btn-restart-pause" class="secondary-btn" type="button">Restart</button>
+      </div>
     </div>
   </div>
 
-  <!-- Results Overlay -->
+  <!-- Game Over / Results Screen -->
   <div id="results-screen" class="overlay-screen" hidden>
     <div class="card results-card">
-      <div class="pill">MATCH COMPLETE</div>
-      <h1 id="results-winner">Cute Cat Wins!</h1>
-      <p id="results-subtitle" class="menu-sub">You ruled the Koi Pond Shrine!</p>
+      <div class="pill">RUN COMPLETE</div>
+      <h1 id="res-reason">Wipeout!</h1>
+      <div id="res-new-record" class="record-badge" hidden>🏆 NEW HIGH SCORE!</div>
 
       <div class="stats-grid">
-        <div class="stat-box player-stat">
-          <span id="res-player-label">YOU</span>
-          <strong id="res-player-score">0</strong>
-        </div>
-        <div class="stat-box rival-stat">
-          <span id="res-rival-label">RIVAL</span>
-          <strong id="res-rival-score">0</strong>
-        </div>
-        <div class="stat-box">
-          <span>Best Streak</span>
-          <strong id="res-best-combo">x1</strong>
-        </div>
-        <div class="stat-box">
-          <span>Dash Boops</span>
-          <strong id="res-boops">0</strong>
-        </div>
+        <div class="stat-box"><span>SCORE</span><strong id="res-score">0</strong></div>
+        <div class="stat-box"><span>BEST</span><strong id="res-best">0</strong></div>
+        <div class="stat-box"><span>COINS</span><strong id="res-coins">+0</strong></div>
       </div>
 
       <div class="results-actions">
-        <button id="btn-play-again" class="primary-btn" type="button">Play Again</button>
-        <button id="btn-switch-animal" class="secondary-btn" type="button">Switch Animal</button>
+        <button id="btn-play-again" class="primary-btn" type="button">Run Again</button>
+        <button id="btn-back-menu" class="secondary-btn" type="button">Menu &amp; Shop</button>
       </div>
     </div>
   </div>
 
-  <script type="module" src="js/game.js"></script>
+  <script type="module" src="js/runnerGame.js"></script>
 </body>
 </html>

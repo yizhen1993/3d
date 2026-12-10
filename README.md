@@ -1,26 +1,20 @@
-# Cat & Kappa: Pond Dash (3D Mini-Game)
+# Cat & Kappa Surfers — Subway Surfer 3D
 
 Hosted at **https://3d.kopipeng.online**
 
-A Three.js 3D arcade mini-game starring the two animal models inside `/home/ubuntu/3d/models/`:
-- `models/cute_cat.glb` — **Cute Cat** (loves Golden Fish)
-- `models/kappa.glb` — **Kappa** (loves Fresh Cucumbers)
+A Three.js **Subway Surfers-style 3D endless runner** built with the two animal models inside `/home/ubuntu/3d/models/`:
+- `models/cute_cat.glb` — **Cute Cat**
+- `models/kappa.glb` — **Kappa**
 
-## How to Play
+## Features
 
-1. Choose **Cute Cat** or **Kappa** on the start screen (the other becomes your AI rival).
-2. Move with **WASD / Arrow Keys**, jump with **Space**, and dash with **Shift / E** (or use the on-screen touch controls on mobile).
-3. Collect snacks around the Koi Pond Shrine Island in 60 seconds:
-   - Your favorite snack gives **+2**, regular snacks give **+1**, and Rainbow Star Orbs give **+3**.
-   - Chain quick pickups for a **Streak Bonus (+1)**, or **Dash into your rival** to **Boop (+2)** them!
-
-## Model Folder & Inspector
-
-- Drop or manage 3D assets in `/home/ubuntu/3d/models/` (kept intact and served at `/models/<file>` with gzip compression and browser caching).
-- Open **https://3d.kopipeng.online/viewer** at any time to inspect raw models in `models/`.
-
-## Development
-
-```bash
-docker compose up -d --build
-```
+- **3-Lane Endless Subway Track**: Smooth lane switching, parked & oncoming subway trains, sloped yellow ramps to run onto train roofs, low hurdles (jump), overhead sign barriers (roll/slide), and city skyline.
+- **Runner & Chaser**: Choose **Cute Cat** or **Kappa**; the other animal chases right behind you and surges closer if you stumble!
+- **Controls**:
+  - `A / D` or `← / →` or **Swipe Left/Right** — Switch lanes
+  - `W / ↑ / Space` or **Swipe Up** — Jump
+  - `S / ↓` or **Swipe Down** — Roll / Fast-Drop mid-air
+  - `Shift / E` or **Double-Tap** — Activate **Hoverboard** shield (absorbs 1 crash)
+  - `P / Esc` — Pause
+- **Power-Ups & Shop**: Collect **Coin Magnet**, **Jetpack**, **Super Sneakers**, and **2x Multiplier**, and spend coins in the **Surfer Shop** (`localStorage` persisted) for extra Hoverboards and Power-Up upgrades.
+- **Model Folder & Viewer**: `models/` remains intact and inspectable at **https://3d.kopipeng.online/viewer**.
