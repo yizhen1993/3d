@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D Asset Hub — kopipeng.online</title>
+  <link rel="stylesheet" href="css/viewer.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">3D</div>
+        <div>
+          <h1>3D Asset Hub</h1>
+          <p class="subtitle">Three.js Sandbox &amp; Model Drop</p>
+        </div>
+      </div>
+
+      <div class="drop-hint">
+        <div class="drop-hint-title">Model Folder</div>
+        <code>/home/ubuntu/3d/models/</code>
+        <p>Drop <code>.glb</code>, <code>.gltf</code>, <code>.fbx</code>, <code>.obj</code>, <code>.stl</code>, or <code>.ply</code> files into this folder, then refresh.</p>
+      </div>
+
+      <div class="list-header">
+        <span>Models (<span id="model-count">0</span>)</span>
+        <button id="btn-refresh" class="btn-small" title="Refresh model list">↻ Refresh</button>
+      </div>
+
+      <input id="search-input" class="search-input" type="search" placeholder="Filter models...">
+
+      <div id="model-list" class="model-list">
+        <div class="empty-list">Scanning models folder...</div>
+      </div>
+
+      <div class="sidebar-footer">
+        API: <code>/api/models</code> · Static: <code>/models/&lt;file&gt;</code>
+      </div>
+    </aside>
+
+    <main class="viewport-wrap">
+      <canvas id="canvas"></canvas>
+
+      <div class="hud-top">
+        <div class="active-info">
+          <span id="active-title" class="active-title">Starter Scene (No models loaded)</span>
+          <span id="active-meta" class="active-meta">Drag to orbit · Scroll to zoom · Right-drag to pan</span>
+        </div>
+
+        <div class="toolbar">
+          <button id="btn-reset" class="tool-btn">Reset Camera</button>
+          <button id="btn-rotate" class="tool-btn active">Auto-Rotate</button>
+          <button id="btn-grid" class="tool-btn active">Grid</button>
+          <button id="btn-wireframe" class="tool-btn">Wireframe</button>
+          <button id="btn-copy-url" class="tool-btn" hidden>Copy URL</button>
+        </div>
+      </div>
+
+      <div id="anim-bar" class="anim-bar" hidden>
+        <button id="btn-anim-toggle" class="tool-btn">Pause</button>
+        <select id="anim-select" class="anim-select"></select>
+      </div>
+
+      <div id="loading-overlay" class="loading-overlay" hidden>
+        <div class="spinner"></div>
+        <span id="loading-text">Loading model...</span>
+      </div>
+
+      <div id="error-banner" class="error-banner" hidden></div>
+    </main>
+  </div>
+
+  <script type="module" src="js/viewer.js"></script>
+</body>
+</html>

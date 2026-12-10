@@ -1,32 +1,26 @@
-# 3D — Asset Hub & Three.js Game Sandbox
+# Cat & Kappa: Pond Dash (3D Mini-Game)
 
 Hosted at **https://3d.kopipeng.online**
 
-## Drop Your 3D Models Here
+A Three.js 3D arcade mini-game starring the two animal models inside `/home/ubuntu/3d/models/`:
+- `models/cute_cat.glb` — **Cute Cat** (loves Golden Fish)
+- `models/kappa.glb` — **Kappa** (loves Fresh Cucumbers)
 
-Place any 3D model files (`.glb`, `.gltf`, `.fbx`, `.obj`, `.stl`, `.ply`) inside:
+## How to Play
 
-```
-/home/ubuntu/3d/models/
-```
+1. Choose **Cute Cat** or **Kappa** on the start screen (the other becomes your AI rival).
+2. Move with **WASD / Arrow Keys**, jump with **Space**, and dash with **Shift / E** (or use the on-screen touch controls on mobile).
+3. Collect snacks around the Koi Pond Shrine Island in 60 seconds:
+   - Your favorite snack gives **+2**, regular snacks give **+1**, and Rainbow Star Orbs give **+3**.
+   - Chain quick pickups for a **Streak Bonus (+1)**, or **Dash into your rival** to **Boop (+2)** them!
 
-The `models/` folder is mounted directly into the running container, so newly added files are **immediately available** without rebuilding:
-- View & inspect in the browser at `https://3d.kopipeng.online`
-- Fetch directly in Three.js game code from `https://3d.kopipeng.online/models/<filename>`
-- List all models programmatically via `GET https://3d.kopipeng.online/api/models`
+## Model Folder & Inspector
 
-## Structure
+- Drop or manage 3D assets in `/home/ubuntu/3d/models/` (kept intact and served at `/models/<file>` with gzip compression and browser caching).
+- Open **https://3d.kopipeng.online/viewer** at any time to inspect raw models in `models/`.
 
-- `models/` — Drop folder for 3D models and textures (subfolders supported)
-- `public/` — Three.js web frontend (currently an interactive model inspector / sandbox)
-- `server.js` — Express server providing static hosting, MIME types, and `/api/models`
-- `docker-compose.yml` — Runs `3d-app` on port `3020` on `kopipeng-net`
-
-## Local Development
+## Development
 
 ```bash
-npm install
-npm start
-# or with Docker:
 docker compose up -d --build
 ```

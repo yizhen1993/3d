@@ -2,6 +2,7 @@ const express = require('express');
 const fs = require('fs');
 const path = require('path');
 const cors = require('cors');
+const compression = require('compression');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -23,22 +24,32 @@ const MIME_TYPES = {
 };
 
 app.use(cors());
+app.use(compression({
+  level: 1,
+  threshold: 1024,
+  filter: (req, res) => {
+    if (req.path.startsWith('/models/')) return true;
+    return compression.filter(req, res);
+  }
+}));
 
-// Serve /models directly from ./models with proper MIME types and no-cache for easy dropping
+// Serve /models directly from ./models with proper MIME types and browser caching
 app.use('/models', express.static(MODELS_DIR, {
+  maxAge: '1d',
+  etag: true,
   setHeaders: (res, filePath) => {
     const ext = path.extname(filePath).toLowerCase();
     if (MIME_TYPES[ext]) {
       res.setHeader('Content-Type', MIME_TYPES[ext]);
     }
-    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Cache-Control', 'public, max-age=86400');
   }
 }));
 
 // Serve public static assets
 app.use(express.static(PUBLIC_DIR, {
   setHeaders: (res, filePath) => {
-    if (filePath.endsWith('.html')) {
+    if (filePath.endsWith('.html') || filePath.endsWith('.js') || filePath.endsWith('.css')) {
       res.setHeader('Cache-Control', 'no-cache');
     }
   }
@@ -96,10 +107,14 @@ app.get('/health', (req, res) => {
   });
 });
 
+app.get('/viewer', (req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, 'viewer.html'));
+});
+
 app.get('*', (req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
 });
 
 app.listen(PORT, '0.0.0.0', () => {
-  console.log(`[3D Hub] Server running on http://0.0.0.0:${PORT}`);
+  console.log(`[3D Game] Server running on http://0.0.0.0:${PORT}`);
 });

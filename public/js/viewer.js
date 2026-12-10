@@ -1,13 +1,11 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { PLYLoader } from 'three/addons/loaders/PLYLoader.js';
+import { createConfiguredGLTFLoader } from './modelLoader.js';
 
 const canvas = document.getElementById('canvas');
 const modelListEl = document.getElementById('model-list');
@@ -69,11 +67,7 @@ const gridHelper = new THREE.GridHelper(16, 32, 0x38bdf8, 0x1e293b);
 scene.add(gridHelper);
 
 // Loaders
-const dracoLoader = new DRACOLoader();
-dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
-const gltfLoader = new GLTFLoader();
-gltfLoader.setDRACOLoader(dracoLoader);
-gltfLoader.setMeshoptDecoder(MeshoptDecoder);
+const gltfLoader = createConfiguredGLTFLoader();
 const fbxLoader = new FBXLoader();
 const objLoader = new OBJLoader();
 const stlLoader = new STLLoader();
@@ -222,8 +216,12 @@ function computeStats(root) {
         triangles += geo.index ? geo.index.count / 3 : geo.attributes.position.count / 3;
       }
       if (obj.material) {
+        const hasColor = Boolean(geo?.attributes?.color);
         const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-        mats.forEach((m) => { m.wireframe = wireframeEnabled; });
+        mats.forEach((m) => {
+          if (hasColor) m.vertexColors = true;
+          m.wireframe = wireframeEnabled;
+        });
       }
     }
   });
